@@ -1,4 +1,5 @@
 import { useState } from "react";
+import useFormReducer from "../../../hooks/useFormReducer";
 import Button from "../../common/Button";
 import Input from "../../common/Input";
 import ImageUpload from "../ImageUpload/ImageUpload";
@@ -21,6 +22,21 @@ const categoryLabel = (category) =>
     ? `${category.parentCategory.name}: ${category.name}`
     : category.name;
 
+function validarProducto(valores) {
+  const newErrors = {};
+  if (!valores.name.trim()) newErrors.name = "El nombre es obligatorio";
+  if (valores.price === "" || Number(valores.price) < 0) {
+    newErrors.price = "El precio debe ser un número mayor o igual a 0";
+  }
+  if (
+    valores.stock !== "" &&
+    (!Number.isInteger(Number(valores.stock)) || Number(valores.stock) < 0)
+  ) {
+    newErrors.stock = "El stock debe ser un entero mayor o igual a 0";
+  }
+  return newErrors;
+}
+
 export default function ProductForm({
   initialValues,
   categories = [],
@@ -29,72 +45,59 @@ export default function ProductForm({
   onSubmit,
   onCancel,
 }) {
-  const [form, setForm] = useState({ ...EMPTY_FORM, ...initialValues });
-  const [errors, setErrors] = useState({});
   // Mientras la imagen se sube a Cloudinary no se puede guardar el producto
   const [uploadingImage, setUploadingImage] = useState(false);
+  const {
+    valores,
+    errores: errors,
+    enviando,
+    onChange,
+    handleSubmit,
+    setCampo,
+  } = useFormReducer({ ...EMPTY_FORM, ...initialValues }, validarProducto, {
+    syncInitialValues: true,
+    bloqueado: uploadingImage,
+  });
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-    setErrors((prev) => ({ ...prev, [name]: undefined }));
-  };
-
-  const validate = () => {
-    const newErrors = {};
-    if (!form.name.trim()) newErrors.name = "El nombre es obligatorio";
-    if (form.price === "" || Number(form.price) < 0) {
-      newErrors.price = "El precio debe ser un número mayor o igual a 0";
-    }
-    if (
-      form.stock !== "" &&
-      (!Number.isInteger(Number(form.stock)) || Number(form.stock) < 0)
-    ) {
-      newErrors.stock = "El stock debe ser un entero mayor o igual a 0";
-    }
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const buildPayload = () => {
+  const buildPayload = (datos) => {
     const payload = {
-      name: form.name.trim(),
-      description: form.description.trim(),
-      price: Number(form.price),
-      stock: form.stock === "" ? 0 : Number(form.stock),
+      name: datos.name.trim(),
+      description: datos.description.trim(),
+      price: Number(datos.price),
+      stock: datos.stock === "" ? 0 : Number(datos.stock),
     };
 
     // Al editar siempre se manda: null le quita la categoria al producto
-    if (isEdit) payload.category = form.category || null;
-    else if (form.category) payload.category = form.category;
+    if (isEdit) payload.category = datos.category || null;
+    else if (datos.category) payload.category = datos.category;
 
     // La URL viene de Cloudinary (ImageUpload). Al editar, quitar la imagen
     // la regresa al placeholder; al crear, el backend pone el placeholder solo.
-    if (form.imageUrl) payload.imagesUrl = [form.imageUrl];
+    if (datos.imageUrl) payload.imagesUrl = [datos.imageUrl];
     else if (isEdit) payload.imagesUrl = [PLACEHOLDER_IMAGE];
 
     return payload;
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (uploadingImage || !validate()) return;
-    onSubmit(buildPayload());
+  const enviar = async (datos) => {
+    await onSubmit(buildPayload(datos));
   };
 
   const sortedCategories = [...categories].sort((a, b) =>
-    categoryLabel(a).localeCompare(categoryLabel(b), "es")
+    categoryLabel(a).localeCompare(categoryLabel(b), "es"),
   );
 
+  const isBusy = submitting || enviando;
+
   return (
-    <form className="product-form" onSubmit={handleSubmit} noValidate>
+    <form className="product-form" onSubmit={handleSubmit(enviar)} noValidate>
       <div className="product-form-field product-form-full">
         <Input
           id="product-name"
           name="name"
           label="Nombre *"
-          value={form.name}
-          onChange={handleChange}
+          value={valores.name}
+          onChange={onChange}
           placeholder="Ej. Audífonos inalámbricos"
         />
         {errors.name && <span className="product-form-error">{errors.name}</span>}
@@ -108,8 +111,8 @@ export default function ProductForm({
           id="product-description"
           name="description"
           className="input-field product-form-textarea"
-          value={form.description}
-          onChange={handleChange}
+          value={valores.description}
+          onChange={onChange}
           rows={4}
         />
       </div>
@@ -122,10 +125,12 @@ export default function ProductForm({
           min="0"
           step="0.01"
           label="Precio *"
-          value={form.price}
-          onChange={handleChange}
+          value={valores.price}
+          onChange={onChange}
         />
-        {errors.price && <span className="product-form-error">{errors.price}</span>}
+        {errors.price && (
+          <span className="product-form-error">{errors.price}</span>
+        )}
       </div>
 
       <div className="product-form-field">
@@ -136,10 +141,12 @@ export default function ProductForm({
           min="0"
           step="1"
           label="Stock"
-          value={form.stock}
-          onChange={handleChange}
+          value={valores.stock}
+          onChange={onChange}
         />
-        {errors.stock && <span className="product-form-error">{errors.stock}</span>}
+        {errors.stock && (
+          <span className="product-form-error">{errors.stock}</span>
+        )}
       </div>
 
       <div className="product-form-field">
@@ -150,8 +157,8 @@ export default function ProductForm({
           id="product-category"
           name="category"
           className="input-field"
-          value={form.category}
-          onChange={handleChange}
+          value={valores.category}
+          onChange={onChange}
         >
           <option value="">Sin categoría</option>
           {sortedCategories.map((category) => (
@@ -164,28 +171,28 @@ export default function ProductForm({
 
       <div className="product-form-field product-form-full">
         <ImageUpload
-          value={form.imageUrl === PLACEHOLDER_IMAGE ? "" : form.imageUrl}
-          onChange={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))}
+          value={valores.imageUrl === PLACEHOLDER_IMAGE ? "" : valores.imageUrl}
+          onChange={(url) => setCampo("imageUrl", url)}
           onUploadingChange={setUploadingImage}
         />
       </div>
 
       <div className="product-form-actions product-form-full">
-        <Button type="submit" disabled={submitting || uploadingImage}>
-          {submitting
+        <Button type="submit" disabled={isBusy || uploadingImage}>
+          {isBusy
             ? "Guardando..."
             : uploadingImage
               ? "Subiendo imagen..."
-            : isEdit
-              ? "Guardar Cambios"
-              : "Crear Producto"}
+              : isEdit
+                ? "Guardar Cambios"
+                : "Crear Producto"}
         </Button>
         {onCancel && (
           <Button
             type="button"
             variant="secondary"
             onClick={onCancel}
-            disabled={submitting}
+            disabled={isBusy}
           >
             Cancelar
           </Button>

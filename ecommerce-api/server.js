@@ -15,6 +15,9 @@ dotenv.config();
 const createApp = () => {
   const app = express();
 
+  // Necesario para que express-rate-limit identifique la IP real detrás de proxies (Render/Railway/Vercel)
+  app.set("trust proxy", 1);
+
   const rawCorsOrigin =
     process.env.CORS_ORIGIN ||
     process.env.FRONTEND_URL ||
@@ -24,10 +27,22 @@ const createApp = () => {
     .map((origin) => origin.trim().replace(/\/$/, ""))
     .filter(Boolean);
 
+  const isLocalDevOrigin = (origin) =>
+    process.env.NODE_ENV !== "production" &&
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+
   app.use(
     cors({
-      origin:
-        allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
+      origin: (origin, callback) => {
+        if (
+          !origin ||
+          allowedOrigins.includes(origin) ||
+          isLocalDevOrigin(origin)
+        ) {
+          return callback(null, true);
+        }
+        return callback(null, false);
+      },
       credentials: true,
     }),
   );

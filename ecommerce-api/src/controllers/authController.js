@@ -27,15 +27,19 @@ const generatePassword = async (password) => {
   return await bcrypt.hash(password, saltRounds);
 };
 
+const normalizeEmail = (email) =>
+  typeof email === "string" ? email.trim().toLowerCase() : email;
+
 const checkUserExist = async (email) => {
-  const user = await User.findOne({ email });
+  const user = await User.findOne({ email: normalizeEmail(email) });
   return user;
 };
 
 const register = async (req, res, next) => {
   try {
     const { name, email, password, phone } = req.body;
-    const userExist = await checkUserExist(email);
+    const normalizedEmail = normalizeEmail(email);
+    const userExist = await checkUserExist(normalizedEmail);
 
     if (userExist) {
       return res
@@ -48,7 +52,7 @@ const register = async (req, res, next) => {
 
     const newUser = new User({
       name,
-      email,
+      email: normalizedEmail,
       password: hashPassword,
       role,
       phone,
@@ -56,7 +60,7 @@ const register = async (req, res, next) => {
 
     await newUser.save();
     await Cart.create({ user: newUser._id, products: [] });
-    res.status(201).json({ name, email, phone });
+    res.status(201).json({ name, email: normalizedEmail, phone });
   } catch (error) {
     next(error);
   }
@@ -65,7 +69,7 @@ const register = async (req, res, next) => {
 const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
-    const userExist = await checkUserExist(email);
+    const userExist = await checkUserExist(normalizeEmail(email));
 
     if (!userExist) {
       return res.status(400).json({ message: "Credenciales inválidas" });

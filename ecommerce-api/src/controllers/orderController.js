@@ -142,11 +142,20 @@ const updateOrderStatus = async (req, res, next) => {
     const { id } = req.params;
     const { status, paymentStatus } = req.body;
 
-    const updated = await Order.findByIdAndUpdate(
-      id,
-      { status, paymentStatus },
-      { new: true },
-    );
+    const updates = {};
+    if (status !== undefined) updates.status = status;
+    if (paymentStatus !== undefined) {
+      updates.paymentStatus = paymentStatus;
+      updates.paidAt = paymentStatus === "paid" ? new Date() : null;
+    }
+
+    const updated = await Order.findByIdAndUpdate(id, updates, {
+      new: true,
+    })
+      .populate("user", USER_FIELDS)
+      .populate("products.productId")
+      .populate("address")
+      .populate("paymentMethod", PAYMENT_FIELDS);
 
     if (!updated) {
       return res.status(404).json({ message: "Order not found" });

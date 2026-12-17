@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useWishlist } from "../../context/WishlistContext";
 import { isAuthenticated } from "../../utils/auth";
@@ -13,9 +13,17 @@ export default function ProductCard({
   className = "",
 }) {
   const { isInWishlist, toggleWishlist } = useWishlist();
+  const [authenticated, setAuthenticated] = useState(() => isAuthenticated());
   // La foto que el carrito animado se lleva al Header
   const imageRef = useRef(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const syncAuth = () => setAuthenticated(isAuthenticated());
+    window.addEventListener("storage", syncAuth);
+    syncAuth();
+    return () => window.removeEventListener("storage", syncAuth);
+  }, []);
   if (!product) {
     return (
       <div
@@ -105,7 +113,13 @@ export default function ProductCard({
             <Badge text={`-${discount}%`} variant="warning" />
           )}
         </div>
-        <AddToCartButton product={product} imageRef={imageRef} size="sm" />
+        {authenticated && currentStock > 0 ? (
+          <AddToCartButton product={product} imageRef={imageRef} size="sm" />
+        ) : !authenticated && currentStock > 0 ? (
+          <Link to="/login" className="product-card-login-link">
+            Inicia sesión para comprar
+          </Link>
+        ) : null}
       </div>
     </div>
   );
