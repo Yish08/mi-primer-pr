@@ -1,0 +1,63 @@
+.user-admin-form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r4);
+  box-shadow: var(--elev-1);
+  padding: clamp(16px, 2.5vw, 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.user-admin-form-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.user-admin-form-head h2 {
+  margin: 0 0 4px;
+  font-size: 1.2rem;
+}
+
+.user-admin-form-head p {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.user-admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.user-admin-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.user-admin-form-error {
+  font-size: 0.8rem;
+  color: var(--color-red);
+}
+
+.user-admin-form-hint {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.user-admin-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+@media (max-width: 640px) {
+  .user-admin-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

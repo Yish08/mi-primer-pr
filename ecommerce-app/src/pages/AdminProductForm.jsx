@@ -1,5 +1,8 @@
 import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
+import Button from "../components/common/Button";
+import Icon from "../components/common/Icon/Icon";
 import Loading from "../components/common/Loading/Loading";
 import ErrorMessage from "../components/common/ErrorMessage/ErrorMessage";
 import ProductForm from "../components/Admin/ProductForm/ProductForm";
@@ -33,9 +36,9 @@ export default function AdminProductForm() {
   const { productId } = useParams();
   const isEdit = Boolean(productId);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const [submitError, setSubmitError] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
 
   const {
     data,
@@ -64,18 +67,31 @@ export default function AdminProductForm() {
   const categories = data?.categories || [];
   const initialValues = data?.initialValues || null;
 
+  const saveProductMutation = useMutation({
+    mutationFn: (payload) =>
+      isEdit ? updateProduct(productId, payload) : createProduct(payload),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["admin", "products"] }),
+        queryClient.invalidateQueries({ queryKey: ["admin", "stats"] }),
+      ]);
+      navigate("/admin/products");
+    },
+    onError: (err) => {
+      setSubmitError(getApiError(err, "No se pudo guardar el producto"));
+    },
+  });
+
   const handleSubmit = async (payload) => {
-    setSubmitting(true);
     setSubmitError(null);
     try {
-      if (isEdit) await updateProduct(productId, payload);
-      else await createProduct(payload);
-      navigate("/admin/products");
-    } catch (err) {
-      setSubmitError(getApiError(err, "No se pudo guardar el producto"));
-      setSubmitting(false);
+      await saveProductMutation.mutateAsync(payload);
+    } catch {
+      // Manejado en onError
     }
   };
+
+  const submitting = saveProductMutation.isPending;
 
   const goBack = () => navigate("/admin/products");
 
@@ -102,6 +118,10 @@ export default function AdminProductForm() {
           <p className="eyebrow">Panel de administración</p>
           <h1>{isEdit ? "Editar producto" : "Nuevo producto"}</h1>
         </div>
+        <Button variant="secondary" onClick={goBack}>
+          <Icon name="arrowLeft" size={16} />
+          Volver a productos
+        </Button>
       </header>
 
       {submitError && <ErrorMessage message={submitError} />}

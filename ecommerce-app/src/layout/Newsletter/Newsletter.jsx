@@ -1,13 +1,24 @@
-import { useState } from "react";
+import useFormReducer from "../../hooks/useFormReducer";
 import "./Newsletter.css";
 
-export default function Newsletter() {
-  const [email, setEmail] = useState("");
+const VALORES_INICIALES = { email: "" };
 
-  const handleNewsletterSubmit = (e) => {
-    e.preventDefault();
+function validar({ email }) {
+  if (!email.trim()) {
+    return "Ingresa un correo electrónico";
+  }
+  return "";
+}
+
+export default function Newsletter() {
+  const { valores, onChange, handleSubmit } = useFormReducer(
+    VALORES_INICIALES,
+    validar,
+    { resetOnSuccess: true },
+  );
+
+  const enviar = ({ email }) => {
     console.log("Newsletter signup:", email);
-    setEmail("");
   };
 
   return (
@@ -20,14 +31,15 @@ export default function Newsletter() {
               Recibe ofertas exclusivas y novedades directamente en tu email
             </p>
           </div>
-          <form className="newsletter-form" onSubmit={handleNewsletterSubmit}>
+          <form className="newsletter-form" onSubmit={handleSubmit(enviar)}>
             <div className="newsletter-input-group">
               <input
                 type="email"
+                name="email"
                 className="newsletter-input"
                 placeholder="tu@email.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                value={valores.email}
+                onChange={onChange}
                 required
               />
               <button type="submit" className="newsletter-btn">

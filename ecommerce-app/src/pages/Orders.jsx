@@ -61,7 +61,10 @@ const normalizeOrder = (order) => {
       alias:
         PAYMENT_TYPE_LABELS[order.paymentMethod.type] ||
         order.paymentMethod.type,
-      cardNumber: order.paymentMethod.cardNumber,
+      last4:
+        order.paymentMethod.last4 ||
+        order.paymentMethod.cardNumber?.slice(-4) ||
+        "",
     },
   };
 };
@@ -270,9 +273,7 @@ export default function Orders() {
                   <div>
                     <p>{selectedOrder.paymentMethod.alias}</p>
                     <p>
-                      ****{" "}
-                      {selectedOrder.paymentMethod.cardNumber?.slice(-4) ||
-                        "----"}
+                      **** {selectedOrder.paymentMethod.last4 || "----"}
                     </p>
                   </div>
                 ) : (

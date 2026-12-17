@@ -1,9 +1,10 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
 import useFetch from "../../hooks/useFetch";
 import Breadcrumb from "../../layout/Breadcrumb/Breadcrumb";
 import { getProductById } from "../../services/productsService";
+import { isAuthenticated } from "../../utils/auth";
 import AddToCartButton from "../common/AddToCartButton/AddToCartButton";
 import Badge from "../common/Badge";
 import ErrorMessage from "../common/ErrorMessage/ErrorMessage";
@@ -12,8 +13,16 @@ import "./ProductDetails.css";
 
 export default function ProductDetails({ productId }) {
   const { getQuantityInCart } = useCart();
+  const [authenticated, setAuthenticated] = useState(() => isAuthenticated());
   // La foto que el carrito animado se lleva al Header
   const imageRef = useRef(null);
+
+  useEffect(() => {
+    const syncAuth = () => setAuthenticated(isAuthenticated());
+    window.addEventListener("storage", syncAuth);
+    syncAuth();
+    return () => window.removeEventListener("storage", syncAuth);
+  }, []);
   const {
     data: product,
     loading,
@@ -87,10 +96,18 @@ export default function ProductDetails({ productId }) {
           </div>
           <div className="product-details-price">${price}</div>
           <div className="product-details-actions">
-            <AddToCartButton product={product} imageRef={imageRef} size="lg" />
-            <Link to="/cart" className="btn btn-outline btn-lg">
-              Ver carrito
-            </Link>
+            {authenticated && stock > 0 ? (
+              <>
+                <AddToCartButton product={product} imageRef={imageRef} size="lg" />
+                <Link to="/cart" className="btn btn-outline btn-lg">
+                  Ver carrito
+                </Link>
+              </>
+            ) : !authenticated && stock > 0 ? (
+              <Link to="/login" className="btn btn-primary btn-lg">
+                Inicia sesión para comprar
+              </Link>
+            ) : null}
           </div>
         </div>
       </div>

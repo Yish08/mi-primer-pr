@@ -15,7 +15,7 @@
 
 .product-table th,
 .product-table td {
-  padding: 20px 24px;
+  padding: 16px 18px;
   text-align: left;
   vertical-align: middle;
   border-bottom: 1px solid var(--border);
@@ -47,14 +47,14 @@
 .product-table-product {
   display: flex;
   align-items: center;
-  gap: 20px;
-  min-width: 320px;
+  gap: 16px;
+  min-width: 240px;
 }
 
 .product-table-thumb {
   flex-shrink: 0;
-  width: 104px;
-  height: 104px;
+  width: 84px;
+  height: 84px;
   padding: 8px;
   border-radius: var(--r4);
   background: var(--color-white);
@@ -129,8 +129,8 @@
   margin-left: 10px;
 }
 
-/* En pantallas chicas cada producto se vuelve una tarjeta */
-@media (max-width: 800px) {
+/* En tablets y celulares cada producto se vuelve una tarjeta */
+@media (max-width: 900px) {
   .product-table-wrapper {
     background: transparent;
     border: none;

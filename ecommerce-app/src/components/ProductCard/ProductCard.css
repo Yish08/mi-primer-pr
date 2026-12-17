@@ -134,3 +134,15 @@
   gap: 16px;
 }
 
+
+.product-card-login-link {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.product-card-login-link:hover {
+  text-decoration: underline;
+}

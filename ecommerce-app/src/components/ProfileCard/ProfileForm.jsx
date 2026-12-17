@@ -1,6 +1,23 @@
-import { useEffect, useState } from "react";
+import useFormReducer from "../../hooks/useFormReducer";
 import Button from "../common/Button";
+import ErrorMessage from "../common/ErrorMessage/ErrorMessage";
 import Input from "../common/Input";
+
+const EMPTY_PROFILE = {
+  name: "",
+  email: "",
+  phone: "",
+};
+
+function validar({ name, email, phone }) {
+  if (!name.trim() || !email.trim()) {
+    return "El nombre y el correo electrónico son obligatorios";
+  }
+  if (phone.trim() && !/^\d{10}$/.test(phone.trim())) {
+    return "El teléfono debe tener 10 dígitos";
+  }
+  return "";
+}
 
 const ProfileForm = ({
   onSubmit,
@@ -8,50 +25,30 @@ const ProfileForm = ({
   initialValues = {},
   isSaving = false,
 }) => {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    ...initialValues,
-  });
+  const { valores, error, enviando, onChange, handleSubmit } = useFormReducer(
+    { ...EMPTY_PROFILE, ...initialValues },
+    validar,
+    { syncInitialValues: true },
+  );
 
-  // Actualizar formulario cuando initialValues cambia
-  useEffect(() => {
-    if (initialValues && Object.keys(initialValues).length > 0) {
-      setFormData({
-        name: "",
-        email: "",
-        phone: "",
-        ...initialValues,
-      });
-    }
-  }, [initialValues]);
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSubmit({
-      name: formData.name.trim(),
-      email: formData.email.trim(),
-      phone: formData.phone.trim(),
+  const enviar = async (datos) => {
+    await onSubmit({
+      name: datos.name.trim(),
+      email: datos.email.trim(),
+      phone: datos.phone.trim(),
     });
   };
 
+  const disabled = isSaving || enviando;
+
   return (
-    <form className="profile-form" onSubmit={handleSubmit}>
+    <form className="profile-form" onSubmit={handleSubmit(enviar)}>
       <Input
         id="profile-name"
         label="Nombre"
         name="name"
-        value={formData.name}
-        onChange={handleChange}
+        value={valores.name}
+        onChange={onChange}
         required
       />
 
@@ -60,8 +57,8 @@ const ProfileForm = ({
         label="Correo electrónico"
         type="email"
         name="email"
-        value={formData.email}
-        onChange={handleChange}
+        value={valores.email}
+        onChange={onChange}
         required
       />
 
@@ -70,8 +67,8 @@ const ProfileForm = ({
         label="Teléfono"
         type="tel"
         name="phone"
-        value={formData.phone}
-        onChange={handleChange}
+        value={valores.phone}
+        onChange={onChange}
         placeholder="10 dígitos"
         pattern="\d{10}"
         maxLength={10}
@@ -79,19 +76,21 @@ const ProfileForm = ({
         title="El teléfono debe tener 10 dígitos"
       />
 
+      {error && <ErrorMessage>{error}</ErrorMessage>}
+
       <div className="profile-form-actions">
         {onCancel && (
           <Button
             type="button"
             variant="secondary"
             onClick={onCancel}
-            disabled={isSaving}
+            disabled={disabled}
           >
             Cancelar
           </Button>
         )}
-        <Button type="submit" disabled={isSaving}>
-          {isSaving ? "Guardando..." : "Guardar cambios"}
+        <Button type="submit" disabled={disabled}>
+          {disabled ? "Guardando..." : "Guardar cambios"}
         </Button>
       </div>
     </form>

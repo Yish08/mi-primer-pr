@@ -51,6 +51,7 @@ Cypress.Commands.add("loginByApi", (userOptions = {}) => {
       .then((data) => {
         win.localStorage.setItem("authToken", data.token);
         win.localStorage.setItem("refreshToken", data.refreshToken);
+        win.dispatchEvent(new win.Event("storage"));
       });
   });
 

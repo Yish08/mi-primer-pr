@@ -16,3 +16,17 @@ export async function getAllCategories() {
     const response = await apiClient.get("/categories");
     return response.data;
 }
+
+export async function createCategory(categoryData) {
+    const response = await apiClient.post("/categories", categoryData);
+    return response.data;
+}
+
+export async function updateCategory(id, categoryData) {
+    const response = await apiClient.put(`/categories/${id}`, categoryData);
+    return response.data;
+}
+
+export async function deleteCategory(id) {
+    await apiClient.delete(`/categories/${id}`);
+}

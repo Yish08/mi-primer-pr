@@ -54,6 +54,10 @@ const orderSchema = new mongoose.Schema(
       enum: ["pending", "paid", "failed", "refunded"],
       default: "pending",
     },
+    paidAt: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true },
 );

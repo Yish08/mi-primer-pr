@@ -1,21 +1,31 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import AdminNavbar from "../../components/Admin/AdminNavbar/AdminNavbar";
 import Icon from "../../components/common/Icon/Icon";
 import { useCart } from "../../context/CartContext";
 import { useTheme } from "../../context/ThemeContext";
+import useFormReducer from "../../hooks/useFormReducer";
 import { getCurrentUser, isAuthenticated, logout } from "../../utils/auth";
 import Navigation from "../Navigation/Navigation";
 import "./Header.css";
+
+const SEARCH_INITIAL = { searchQuery: "" };
 
 export default function Header() {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  const {
+    valores: searchValues,
+    onChange: onSearchChange,
+    handleSubmit: handleSearchSubmit,
+  } = useFormReducer(SEARCH_INITIAL);
   const { isDarkMode, toggleTheme } = useTheme();
   const { getTotalItems } = useCart();
   const totalItems = getTotalItems();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const isAdminRoute = pathname.startsWith("/admin");
 
   // Estado de autenticación; se sincroniza con localStorage via el evento "storage"
   const [isAuth, setIsAuth] = useState(isAuthenticated());
@@ -88,8 +98,7 @@ export default function Header() {
     };
   }, [isMobileMenuOpen]);
 
-  const handleSearch = (e) => {
-    e.preventDefault();
+  const handleSearch = ({ searchQuery }) => {
     const query = searchQuery.trim();
 
     if (query.length === 0) {
@@ -164,7 +173,10 @@ export default function Header() {
       {isMobileSearchOpen && (
         <div className="mobile-search-overlay">
           <div className="mobile-search-container">
-            <form className="mobile-search-form" onSubmit={handleSearch}>
+            <form
+              className="mobile-search-form"
+              onSubmit={handleSearchSubmit(handleSearch)}
+            >
               <button
                 type="button"
                 className="mobile-search-back"
@@ -176,10 +188,11 @@ export default function Header() {
               <input
                 ref={searchInputRef}
                 type="text"
+                name="searchQuery"
                 className="mobile-search-input"
                 placeholder="Buscar productos..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                value={searchValues.searchQuery}
+                onChange={onSearchChange}
               />
               <button
                 type="submit"
@@ -212,13 +225,17 @@ export default function Header() {
             </Link>
             {/* Desktop Search */}
             <div className="search-container desktop-only">
-              <form className="search-form" onSubmit={handleSearch}>
+              <form
+                className="search-form"
+                onSubmit={handleSearchSubmit(handleSearch)}
+              >
                 <input
                   type="text"
+                  name="searchQuery"
                   className="search-input"
                   placeholder="Buscar productos..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  value={searchValues.searchQuery}
+                  onChange={onSearchChange}
                 />
                 <button
                   type="submit"
@@ -338,7 +355,7 @@ export default function Header() {
                             Configuración
                           </Link>
                           {user?.role === "admin" && (
-                            <Link to="/admin/products" className="user-link">
+                            <Link to="/admin" className="user-link">
                               <Icon name="package" size={16} />
                               Panel Admin
                             </Link>
@@ -383,8 +400,8 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Navigation Bar */}
-      <Navigation />
+      {/* Navigation Bar: en /admin/* se sustituye por el menú de administración */}
+      {isAdminRoute ? <AdminNavbar /> : <Navigation />}
 
       {/* Enhanced Mobile Menu */}
       {isMobileMenuOpen && (
@@ -458,13 +475,24 @@ export default function Header() {
                 )}
               </div>
 
-              {/* Categories Navigation - Principal */}
+              {/* Categories / Admin Navigation - Principal */}
               <nav className="mobile-categories-nav">
-                <h4>Compra por Categoría</h4>
-                <Navigation
-                  isMobile={true}
-                  onLinkClick={handleMobileMenuClose}
-                />
+                <h4>
+                  {isAdminRoute
+                    ? "Panel de Administración"
+                    : "Compra por Categoría"}
+                </h4>
+                {isAdminRoute ? (
+                  <AdminNavbar
+                    isMobile={true}
+                    onLinkClick={handleMobileMenuClose}
+                  />
+                ) : (
+                  <Navigation
+                    isMobile={true}
+                    onLinkClick={handleMobileMenuClose}
+                  />
+                )}
               </nav>
 
               {/* User Account Links - Solo si está autenticado */}
@@ -505,7 +533,7 @@ export default function Header() {
                   </Link>
                   {user?.role === "admin" && (
                     <Link
-                      to="/admin/products"
+                      to="/admin"
                       className="mobile-nav-link"
                       onClick={handleMobileMenuClose}
                     >

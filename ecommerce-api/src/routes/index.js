@@ -9,6 +9,8 @@ import userRoutes from "./userRoutes.js";
 import wishlistRoutes from "./wishlistRoutes.js";
 import addressRoutes from "./addressRoutes.js";
 import uploadRoutes from "./uploadRoutes.js";
+import logErrorRoutes from "./logErrorRoutes.js";
+import adminRoutes from "./adminRoutes.js";
 
 const router = express.Router();
 
@@ -22,5 +24,7 @@ router.use(userRoutes);
 router.use(wishlistRoutes);
 router.use(addressRoutes);
 router.use(uploadRoutes);
+router.use(logErrorRoutes);
+router.use(adminRoutes);
 
 export default router;
