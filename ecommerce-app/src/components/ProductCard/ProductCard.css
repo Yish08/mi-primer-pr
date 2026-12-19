@@ -7,9 +7,12 @@
   box-shadow: var(--elev-1);
   transition: all 0.3s ease;
   overflow: hidden;
-  min-width: 340px;
-  max-width: 420px;
-  min-height: 340px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
 }
 
 .product-card:hover {
@@ -51,7 +54,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-top: 12px;
 }
 
@@ -102,13 +106,14 @@
 
 .product-card--horizontal {
   display: grid;
-  grid-template-columns: 140px 1fr 180px;
-  gap: var(--gap-lg, 32px);
+  grid-template-columns: 140px 1fr auto;
+  gap: clamp(16px, 3vw, 32px);
   align-items: center;
-  padding: var(--gap-lg, 28px) var(--gap-xl, 48px);
-  min-width: 700px;
+  padding: clamp(16px, 3vw, 28px) clamp(16px, 4vw, 36px);
+  width: 100%;
+  min-width: 0;
   max-width: 1100px;
-  min-height: 180px;
+  min-height: 160px;
 }
 
 .product-card--horizontal .product-card-image {
@@ -121,7 +126,7 @@
 .product-card--horizontal .product-card-title {
   margin-top: 0;
   margin-bottom: 8px;
-  font-size: 20px;
+  font-size: clamp(17px, 2.2vw, 20px);
 }
 
 .product-card--horizontal .product-card-actions {
@@ -131,7 +136,47 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .product-card--horizontal {
+    grid-template-columns: 100px 1fr;
+    gap: 14px;
+    padding: 16px;
+    min-height: auto;
+  }
+
+  .product-card--horizontal .product-card-image {
+    width: 100px;
+    height: 100px;
+  }
+
+  .product-card--horizontal .product-card-actions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: auto;
+    margin-top: 4px;
+  }
+}
+
+@media (max-width: 480px) {
+  .product-card {
+    padding: 14px;
+    min-height: auto;
+  }
+
+  .product-card--horizontal {
+    grid-template-columns: 1fr;
+  }
+
+  .product-card--horizontal .product-card-image {
+    width: 100%;
+    height: 180px;
+  }
 }
 
 

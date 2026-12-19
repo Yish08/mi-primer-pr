@@ -87,6 +87,7 @@
   .wishlist-item-actions {
     grid-column: 1 / -1;
     flex-direction: row;
+    flex-wrap: wrap;
   }
 
   .wishlist-item-actions .btn {

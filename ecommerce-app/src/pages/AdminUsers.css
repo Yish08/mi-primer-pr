@@ -80,7 +80,7 @@
   word-break: break-word;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 820px) {
   .admin-user-cell {
     min-width: 0;
   }

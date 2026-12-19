@@ -6,6 +6,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
   background: var(--surface);
   transition: all 0.2s ease;
 }
@@ -45,9 +47,26 @@
 
 .payment-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .payment-actions button {
   min-width: 100px;
+}
+
+@media (max-width: 640px) {
+  .payment-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .payment-actions {
+    width: 100%;
+  }
+
+  .payment-actions button {
+    min-width: 0;
+    flex: 1;
+  }
 }

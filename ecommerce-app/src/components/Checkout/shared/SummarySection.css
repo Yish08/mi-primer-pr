@@ -56,11 +56,20 @@
 /* Responsive */
 @media (max-width: 768px) {
   .summary-header {
-    flex-direction: column;
+    padding: 14px;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .summary-title h3 {
+    font-size: 1.05rem;
   }
 
   .summary-badge {
-    margin-top: var(--gap);
-    align-self: flex-end;
+    flex-shrink: 0;
+  }
+
+  .summary-expanded-content {
+    padding: 12px;
   }
 }

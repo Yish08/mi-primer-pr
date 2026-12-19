@@ -1,15 +1,16 @@
 .order-confirmation {
-  min-height: 80vh;
+  min-height: 70vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--gap);
+  padding: clamp(8px, 2vw, 20px) 0;
 }
 
 .confirmation-content {
   text-align: center;
+  width: 100%;
   max-width: 600px;
-  padding: calc(var(--gap) * 2);
+  padding: clamp(18px, 4vw, 32px);
   background: var(--surface);
   border-radius: var(--radius);
   border: 1px solid var(--border);
@@ -108,7 +109,7 @@ address {
 
   .confirmation-content {
     padding: var(--gap);
-    margin: var(--gap);
+    margin: 0;
   }
 
   .confirmation-details {

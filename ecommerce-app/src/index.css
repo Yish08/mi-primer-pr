@@ -5,6 +5,12 @@
 html,
 body {
   height: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+img,
+video {
+  max-width: 100%;
 }
 body {
   margin: 0;
@@ -79,9 +85,10 @@ body {
 
 /* 3) Utilidades base */
 .container {
+  width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 clamp(16px, 3vw, 24px);
+  padding: 0 clamp(12px, 3vw, 24px);
 }
 
 .grid {

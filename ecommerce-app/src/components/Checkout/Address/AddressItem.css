@@ -6,6 +6,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
   background: var(--surface);
   transition: all 0.2s ease;
 }
@@ -45,9 +47,26 @@
 
 .address-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .address-actions button {
   min-width: 100px;
+}
+
+@media (max-width: 640px) {
+  .address-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .address-actions {
+    width: 100%;
+  }
+
+  .address-actions button {
+    min-width: 0;
+    flex: 1;
+  }
 }

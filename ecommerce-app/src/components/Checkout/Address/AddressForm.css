@@ -35,9 +35,22 @@
 .form-actions {
   margin-top: 24px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 8px;
 }
 
 .form-actions button {
   min-width: 150px;
+}
+
+@media (max-width: 640px) {
+  .address-form {
+    padding: 14px;
+  }
+
+  .address-form .form-actions button {
+    min-width: 0;
+    flex: 1;
+  }
 }

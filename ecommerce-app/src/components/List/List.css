@@ -1,17 +1,18 @@
 .list-container {
-  padding: var(--gap-lg, 32px) var(--gap-md, 20px);
+  padding: clamp(12px, 3vw, 28px) 0;
+  width: 100%;
   max-width: var(--content-max-width, 1200px);
   margin: 0 auto;
 }
 
 .list-header {
-  margin-bottom: var(--gap-lg, 32px);
+  margin-bottom: clamp(16px, 3vw, 28px);
   text-align: center;
 }
 
 .list-title {
   font-family: var(--font-family, system-ui, sans-serif);
-  font-size: var(--text-2xl, 32px);
+  font-size: clamp(22px, 3.5vw, 32px);
   font-weight: 700;
   color: var(--text);
   margin-bottom: var(--gap-md, 16px);
@@ -19,19 +20,13 @@
 
 .list-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 24px;
-  justify-items: center;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: clamp(14px, 2.5vw, 24px);
+  justify-items: stretch;
+  align-items: stretch;
 }
 
-@media (max-width: 768px) {
-  .list-grid {
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 20px;
-  }
-}
-
-@media (max-width: 480px) {
+@media (max-width: 600px) {
   .list-grid {
     grid-template-columns: 1fr;
     gap: 16px;
@@ -41,5 +36,6 @@
 .list-vertical {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
+  width: 100%;
 }
