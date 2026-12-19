@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Address from "../models/Address.js";
 
 const getUserAddresses = async (req, res, next) => {
@@ -94,7 +95,7 @@ const updateAddress = async (req, res, next) => {
 
     if (isDefault && !shipAddress.isDefault) {
       await Address.updateMany(
-        { user: userId, _id: { $ne: id } },
+        { user: userId, _id: mongoose.trusted({ $ne: id }) },
         { isDefault: false },
       );
     }

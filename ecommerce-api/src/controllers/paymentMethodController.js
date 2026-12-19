@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import PaymentMethod from "../models/PaymentMethod.js";
 
 // Nunca exponer el hash de la contraseña al hacer populate del usuario
@@ -114,7 +115,7 @@ const updatePaymentMethod = async (req, res, next) => {
 
     if (isDefault) {
       await PaymentMethod.updateMany(
-        { user: existing.user, _id: { $ne: id } },
+        { user: existing.user, _id: mongoose.trusted({ $ne: id }) },
         { isDefault: false }
       );
     }

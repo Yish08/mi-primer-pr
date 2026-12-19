@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
 
@@ -28,7 +29,7 @@ const reserveStock = async (products) => {
   const reserved = [];
   for (const [productId, quantity] of quantities) {
     const updated = await Product.findOneAndUpdate(
-      { _id: productId, stock: { $gte: quantity } },
+      { _id: productId, stock: mongoose.trusted({ $gte: quantity }) },
       { $inc: { stock: -quantity } },
     );
 

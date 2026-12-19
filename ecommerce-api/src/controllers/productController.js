@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Product from "../models/Product.js";
 import Category from "../models/Category.js";
 
@@ -17,27 +18,39 @@ const searchProducts = async (req, res, next) => {
     } = req.query;
 
     let filters = {};
-    if (q) {
+    if (typeof q === "string" && q.trim()) {
+      const searchText = q.trim();
       filters.$or = [
-        { name: { $regex: q, $options: "i" } },
-        { description: { $regex: q, $options: "i" } },
+        { name: mongoose.trusted({ $regex: searchText, $options: "i" }) },
+        { description: mongoose.trusted({ $regex: searchText, $options: "i" }) },
       ];
     }
     if (category) {
-      const children = await Category.find({ parentCategory: category}).select("_id");
+      const children = await Category.find({ parentCategory: category }).select(
+        "_id",
+      );
       filters.category = children.length
-        ? {$in: [category, ...children.map((c) => c._id)]}
+        ? mongoose.trusted({ $in: [category, ...children.map((c) => c._id)] })
         : category;
     }
 
     if (minPrice || maxPrice) {
-      filters.price = {};
-      if (minPrice) filters.price.$gte = parseFloat(minPrice);
-      if (maxPrice) filters.price.$lte = parseFloat(maxPrice);
+      const priceFilter = {};
+      if (minPrice) {
+        const parsedMin = parseFloat(minPrice);
+        if (Number.isFinite(parsedMin)) priceFilter.$gte = parsedMin;
+      }
+      if (maxPrice) {
+        const parsedMax = parseFloat(maxPrice);
+        if (Number.isFinite(parsedMax)) priceFilter.$lte = parsedMax;
+      }
+      if (Object.keys(priceFilter).length > 0) {
+        filters.price = mongoose.trusted(priceFilter);
+      }
     }
 
-    if (inStock === "true") filters.stock = { $gt: 0 };
-    else if (inStock === "false") filters.stock = { $lte: 0 };
+    if (inStock === "true") filters.stock = mongoose.trusted({ $gt: 0 });
+    else if (inStock === "false") filters.stock = mongoose.trusted({ $lte: 0 });
 
     let sortOptions = {};
 

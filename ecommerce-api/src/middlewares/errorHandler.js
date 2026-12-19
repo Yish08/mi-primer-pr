@@ -27,6 +27,10 @@ const errorHandler = (err, req, res, next) => {
     }
   });
 
+  if (process.env.NODE_ENV !== "test") {
+    console.error(logMessage);
+  }
+
   // Notifica a Telegram en segundo plano sin retrasar la respuesta HTTP
   const telegramMessage = formatBackendErrorMessage({
     method: req.method,

@@ -1,4 +1,5 @@
 import bcrypt from "bcrypt";
+import mongoose from "mongoose";
 import User from "../models/User.js";
 
 const generatePassword = async (password) => {
@@ -54,7 +55,7 @@ const updateUser = async (req, res, next) => {
     if (email) {
       const emailInUse = await User.findOne({
         email: email.trim().toLowerCase(),
-        _id: { $ne: id },
+        _id: mongoose.trusted({ $ne: id }),
       });
       if (emailInUse) {
         return res.status(400).json({ message: "Email already in use" });

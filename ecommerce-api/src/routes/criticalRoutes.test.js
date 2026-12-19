@@ -601,7 +601,13 @@ describe("Rutas Críticas del Backend (ecommerce-api)", () => {
     });
 
     it("POST /api/orders — crea la orden exitosamente cuando hay stock disponible (201)", async () => {
-      Product.findOneAndUpdate = async () => ({ _id: PRODUCT_ID, stock: 8 });
+      let capturedFilter = null;
+      Product.findOneAndUpdate = async (filter) => {
+        // Verifica que el filtro sobrevive sanitizeFilter + cast de Mongoose sin lanzar CastError
+        const sanitized = mongoose.sanitizeFilter({ ...filter });
+        capturedFilter = new mongoose.Query().cast(Product, sanitized);
+        return { _id: PRODUCT_ID, stock: 8 };
+      };
       Order.create = async (data) => ({
         _id: ORDER_ID,
         ...data,
@@ -628,6 +634,39 @@ describe("Rutas Críticas del Backend (ecommerce-api)", () => {
       const body = await res.json();
       assert.equal(res.status, 201);
       assert.equal(body._id, ORDER_ID);
+      assert.equal(capturedFilter.stock.$gte, 1);
+    });
+
+    it("GET /api/products/search — construye filtros compatibles con sanitizeFilter sin lanzar CastError (200)", async () => {
+      let capturedSearchFilter = null;
+      Product.find = (filter) => {
+        const sanitized = mongoose.sanitizeFilter({ ...filter });
+        capturedSearchFilter = new mongoose.Query().cast(Product, sanitized);
+        return {
+          populate() {
+            return this;
+          },
+          sort() {
+            return this;
+          },
+          skip() {
+            return this;
+          },
+          limit: async () => [],
+        };
+      };
+      Product.countDocuments = async () => 0;
+
+      const res = await requestApp(
+        app,
+        "/api/products/search?q=iPhone&minPrice=100&maxPrice=2000&inStock=true",
+      );
+
+      assert.equal(res.status, 200);
+      assert.equal(capturedSearchFilter.price.$gte, 100);
+      assert.equal(capturedSearchFilter.price.$lte, 2000);
+      assert.equal(capturedSearchFilter.stock.$gt, 0);
+      assert.equal(capturedSearchFilter.$or.length, 2);
     });
 
     it("GET /api/orders/:id — impide ver la orden de otro usuario si no es admin (403) y permite al dueño (200)", async () => {
